@@ -40,8 +40,8 @@ public:
 	void setShowWarning(bool show);
 
 private slots:
+	void on_spinCode_valueChanged(int);
 	void on_buttonAddNum_clicked();
-
 	void on_buttonRemoveNum_clicked();
 
 private:

@@ -16,6 +16,10 @@
  */
 
 #include "event_raw_widget.h"
+
+#include <iostream>
+
+#include "stringizer.h"
 #include "ui_event_raw_widget.h"
 #include "common/lcf_widget_binding.h"
 
@@ -31,6 +35,15 @@ EventRawWidget::EventRawWidget(ProjectData& project, QWidget* parent) :
 
 EventRawWidget::~EventRawWidget() {
 	delete ui;
+}
+
+void EventRawWidget::on_spinCode_valueChanged(int newValue) {
+	const char *cmdString = lcf::rpg::EventCommand::kCodeTags[newValue];
+	if (cmdString) {
+		ui->eventCommandName->setText(cmdString);
+	} else {
+		ui->eventCommandName->setText("Unrecognized command");
+	}
 }
 
 void EventRawWidget::on_buttonAddNum_clicked() {
