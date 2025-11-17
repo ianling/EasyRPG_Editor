@@ -38,6 +38,8 @@
 #include <cassert>
 #include <sstream>
 #include <iomanip>
+#include <iostream>
+
 #include "core.h"
 #include <lcf/lmu/reader.h>
 #include <lcf/lmt/reader.h>
@@ -560,16 +562,24 @@ void MainWindow::on_actionProjectNew_triggered() {
 			d_gamepath.mkpath(dir);
 		m_settings.setValue(DEFAULT_DIR_KEY,dlg.getDefDir());
 
-		QString t_folder = qApp->applicationDirPath()+"/templates/";
-
-		if (!(QFile::copy(t_folder+EASY_DB, d_gamepath.absolutePath() + "/" + EASY_DB) &&
-			QFile::copy(t_folder+EASY_MT, d_gamepath.absolutePath() + "/" + EASY_MT) &&
-			QFile::copy(t_folder+"Map0001.emu", d_gamepath.absolutePath() + "/Map0001.emu"))) {
+		QString t_folder = QString::fromUtf8(":/templates/");
+		QString edbFile = d_gamepath.absolutePath() + "/" + EASY_DB;
+		QString emtFile = d_gamepath.absolutePath() + "/" + EASY_MT;
+		QString map0001File = d_gamepath.absolutePath() + "/Map0001.emu";
+		if (!(QFile::copy(t_folder+EASY_DB, edbFile) &&
+			QFile::copy(t_folder+EASY_MT, emtFile) &&
+			QFile::copy(t_folder+"Map0001.emu", map0001File))) {
 			QMessageBox::critical(this,
 				tr("Creating new project failed"),
 				tr("Copying of template failed"));
 			return;
 		}
+
+		// the copied files are read-only by default, ensure they are writable:
+		QFileDevice::Permissions defaultFilePermissions = QFileDevice::ReadOwner|QFileDevice::WriteOwner|QFileDevice::ReadGroup|QFileDevice::WriteGroup|QFileDevice::ReadOther;
+		QFile::setPermissions(edbFile, defaultFilePermissions);
+		QFile::setPermissions(emtFile, defaultFilePermissions);
+		QFile::setPermissions(map0001File, defaultFilePermissions);
 
 		// Player not error checked because is not bundled
 		QFile::copy(t_folder+PLAYER, d_gamepath.absolutePath() + "/" + PLAYER);

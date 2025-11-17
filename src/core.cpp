@@ -121,7 +121,8 @@ void Core::LoadChipset(int n_chipsetid)
 		return;
 	}
 
-	const QString chipset_name = ToQString(m_chipset.chipset_name);
+	// TODO: handle attempting to open other formats
+	const QString chipset_name = ToQString(m_chipset.chipset_name) + ".png";
 	QPixmap o_chipset = ImageLoader::Load(project()->findFile(CHIPSET, chipset_name, FileFinder::FileType::Image));
 	if (!o_chipset)
 		o_chipset = ImageLoader::Load(rtpPath(CHIPSET, chipset_name));
@@ -586,7 +587,8 @@ void Core::setTileSize(int tile_size)
 
 QString Core::rtpPath(const QString &folder, const QString &filename) const
 {
-	return m_rtpDir+folder+filename;
+	// I don't know if the forward slash works on windows
+	return m_rtpDir+folder+"/"+filename;
 }
 
 Core::Layer Core::layer()

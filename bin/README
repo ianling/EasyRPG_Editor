@@ -1,5 +1,5 @@
 This application needs the following shared libraries
-to work in windows platform:
+to work on Windows platforms:
 
 icudt51.dll
 icuin51.dll
