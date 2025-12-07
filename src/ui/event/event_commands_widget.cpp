@@ -19,23 +19,46 @@
 #include "stringizer.h"
 #include "model/event_command_list.h"
 #include "ui/commands/all_commands.h"
+#include "ui/event/event_command_picker_widget.h"
 #include "ui/event/event_raw_widget.h"
 #include "ui/common/widget_as_dialog_wrapper.h"
 #include <iostream>
 #include <QMenu>
 #include <QAction>
 #include <memory>
+#include <qshortcut.h>
 
 
 EventCommandsWidget::EventCommandsWidget(QWidget* parent) :
 	QTreeWidget(parent)
 {
+	setColumnCount(2);
+	setColumnHidden(1, true);
 	setHeaderHidden(true);
 
 	setContextMenuPolicy(Qt::CustomContextMenu);
 
 	connect(this, &QTreeWidget::itemDoubleClicked, this, &EventCommandsWidget::editEvent);
 	connect(this, &QTreeWidget::customContextMenuRequested, this, &EventCommandsWidget::showContextMenu);
+
+	addShortcut = new QShortcut(QKeySequence("Shift+A"), parent);
+	editShortcut = new QShortcut(QKeySequence("Space"), parent);
+	deleteShortcut = new QShortcut(QKeySequence("Delete"), parent);
+	connect(addShortcut, SIGNAL(activated()), this, SLOT(addEventShortcutPressed()));
+	connect(editShortcut, SIGNAL(activated()), this, SLOT(editEventShortcutPressed()));
+	connect(deleteShortcut, SIGNAL(activated()), this, SLOT(deleteEventShortcutPressed()));
+}
+
+void EventCommandsWidget::addEventShortcutPressed() {
+	addEvent(currentItem());
+}
+
+void EventCommandsWidget::editEventShortcutPressed() {
+	editEvent(currentItem(), 0);
+}
+
+void EventCommandsWidget::deleteEventShortcutPressed() {
+	deleteEvent(currentItem());
 }
 
 void EventCommandsWidget::setData(ProjectData& project, lcf::rpg::CommonEvent* event) {
@@ -266,6 +289,29 @@ void EventCommandsWidget::editEvent(QTreeWidgetItem* item, int column) {
 	currentItem()->setData(column, Qt::DisplayRole, Stringizer::stringize(cmd));
 }
 
+void EventCommandsWidget::addEvent(QTreeWidgetItem *item) {
+	if (auto* picker = new EventCommandPickerWidget; picker->exec() == QDialog::Accepted) {
+		lcf::rpg::EventCommand cmd;
+		cmd.code = static_cast<int32_t>(picker->command);
+
+		unsigned int commandIndex;
+		if (!item) {
+			m_commands->push_back(cmd);
+			commandIndex = m_commands->size() - 1;
+		} else {
+			commandIndex = item->text(1).toInt();
+			m_commands->insert(m_commands->begin() + commandIndex, cmd);
+		}
+
+		refreshList();
+
+		if (auto matchingItem = findItems(QString::number(commandIndex), Qt::MatchExactly|Qt::MatchRecursive, 1); !matchingItem.empty()) {
+			setCurrentItem(matchingItem.takeFirst());
+			editEvent(currentItem(), 0);
+		}
+	}
+}
+
 void EventCommandsWidget::addRawEvent(QTreeWidgetItem *item) {
 	lcf::rpg::EventCommand cmd;
 
@@ -309,19 +355,23 @@ void EventCommandsWidget::showContextMenu(const QPoint& pos) {
 	auto* item = this->itemAt(pos);
 
 	auto* editAct = new QAction(tr("Edit") + "...", this);
+	auto* addAct = new QAction(tr("Add") + "...", this);
 	auto* addRawAct = new QAction(tr("Add raw") + "...", this);
 	auto* editRawAct = new QAction(tr("Edit raw") + "...", this);
 	auto* deleteAct = new QAction(tr("Delete"), this);
 
 	connect(editAct, &QAction::triggered, this, [&]{ editEvent(item, 0); });
+	connect(addAct, &QAction::triggered, this, [&]{ addEvent(item); });
 	connect(addRawAct, &QAction::triggered, this, [&]{ addRawEvent(item); });
 	connect(editRawAct, &QAction::triggered, this, [&]{ editRawEvent(item, 0, false); });
 	connect(deleteAct, &QAction::triggered, this, [&]{ deleteEvent(item); });
 
 	QMenu menu(this);
 	if (item) {
+		addAct->setText(tr("Add above") + "...");
 		menu.addAction(editAct);
 	}
+	menu.addAction(addAct);
 	menu.addAction(addRawAct);
 	if (item) {
 		menu.addAction(editRawAct);
@@ -372,6 +422,7 @@ void EventCommandsWidget::refreshList() {
 		}
 		cmd.indent = indent;
 
+		// each QTreeWidgetItem has the stringize'd event command in column 0 and its m_commands index in column 1
 		auto* item = new QTreeWidgetItem({Stringizer::stringize(cmd), QString::number(i)});
 		item->setToolTip(0, tr("Line") + ": " + QString::number(i + 1));
 		item->setData(0, Qt::UserRole, QVariant::fromValue(reinterpret_cast<void*>(&cmd)));

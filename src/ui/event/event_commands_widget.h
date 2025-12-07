@@ -18,6 +18,7 @@
 #pragma once
 
 #include <QTreeWidget>
+#include <QShortcut>
 #include <lcf/rpg/commonevent.h>
 #include <lcf/rpg/trooppage.h>
 #include <lcf/rpg/eventpage.h>
@@ -40,6 +41,7 @@ private:
 	void setDataInternal(ProjectData& project, T* event);
 	std::vector<lcf::rpg::EventCommand>	* m_commands = nullptr;
 
+	void addEvent(QTreeWidgetItem* item);
 	void addRawEvent(QTreeWidgetItem* item);
 	void editRawEvent(QTreeWidgetItem* item, int column, bool show_warning);
 	void deleteEvent(QTreeWidgetItem* item);
@@ -47,7 +49,14 @@ private:
 
 	ProjectData* m_project = nullptr;
 
+	QShortcut* addShortcut;
+	QShortcut* editShortcut;
+	QShortcut* deleteShortcut;
+
 private slots:
+	void addEventShortcutPressed();
+	void editEventShortcutPressed();
+	void deleteEventShortcutPressed();
 	void editEvent(QTreeWidgetItem* item, int column);
 	void showContextMenu(const QPoint& pos);
 };
