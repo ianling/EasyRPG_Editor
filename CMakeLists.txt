@@ -83,6 +83,9 @@ set(EDITOR_SOURCES
 	src/ui/commands/change_actor_title_widget.cpp
 	src/ui/commands/change_actor_title_widget.h
 	src/ui/commands/change_actor_title_widget.ui
+	src/ui/commands/change_equipment_widget.cpp
+	src/ui/commands/change_equipment_widget.h
+	src/ui/commands/change_equipment_widget.ui
 	src/ui/commands/change_experience_widget.cpp
 	src/ui/commands/change_experience_widget.h
 	src/ui/commands/change_experience_widget.ui

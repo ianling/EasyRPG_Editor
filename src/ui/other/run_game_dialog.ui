@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>497</width>
-    <height>560</height>
+    <width>640</width>
+    <height>750</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -155,7 +155,35 @@
       <string>Options</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_6">
-      <item row="0" column="0">
+      <item row="3" column="1">
+       <widget class="QCheckBox" name="checkDisableTitleScreen">
+        <property name="text">
+         <string>Disable Title Screen</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QCheckBox" name="checkRTP">
+        <property name="text">
+         <string>Disable RTP</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QCheckBox" name="checkMusic">
+        <property name="text">
+         <string>Disable Music</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QCheckBox" name="checkDisableEncounters">
+        <property name="text">
+         <string>Disable Encounters</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
        <widget class="QCheckBox" name="checkSfx">
         <property name="text">
          <string>Disable Sfx</string>
@@ -163,23 +191,9 @@
        </widget>
       </item>
       <item row="1" column="0">
-       <widget class="QCheckBox" name="checkMusic">
+       <widget class="QCheckBox" name="checkDisableAudio">
         <property name="text">
-         <string>Disable Music</string>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1">
-       <widget class="QCheckBox" name="checkRTP">
-        <property name="text">
-         <string>Disable RPT</string>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="1">
-       <widget class="QCheckBox" name="checkDisableEncounters">
-        <property name="text">
-         <string>Disable Encounters</string>
+         <string>Disable Audio</string>
         </property>
        </widget>
       </item>
@@ -279,6 +293,9 @@
      </property>
      <property name="checkable">
       <bool>true</bool>
+     </property>
+     <property name="checked">
+      <bool>false</bool>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout_9">
       <item>

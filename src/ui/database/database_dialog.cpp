@@ -29,7 +29,10 @@ DatabaseDialog::DatabaseDialog(ProjectData& project, QWidget *parent) :
 	ui(new Ui::DatabaseDialog),
 	m_project(project)
 {
+	hide();
+
 	ui->setupUi(this);
+
 	on_currentActorChanged(nullptr);
 
 	m_projectDataCopy = project;
@@ -46,7 +49,8 @@ DatabaseDialog::DatabaseDialog(ProjectData& project, QWidget *parent) :
 	pageBattleAnimations2 = new DatabaseSplitWidget<lcf::rpg::BattlerAnimation>(m_projectDataCopy, this);
 	pageBattleScreen = new BattleScreenWidget(m_projectDataCopy, this);
 	pageTerrain = new DatabaseSplitWidget<lcf::rpg::Terrain>(m_projectDataCopy, this);
-	// FIXME: This fails to compile pageChipset = new DatabaseSplitWidget<lcf::rpg::Chipset>(m_projectDataCopy, this);
+	// FIXME: This fails to compile
+	// pageChipset = new DatabaseSplitWidget<lcf::rpg::Chipset>(m_projectDataCopy, this);
 	pageCommonevents = new DatabaseSplitWidget<lcf::rpg::CommonEvent>(m_projectDataCopy, this);
 	pageSwitches = new DatabaseSplitWidget<lcf::rpg::Switch>(m_projectDataCopy, this);
 	pageVariables = new DatabaseSplitWidget<lcf::rpg::Variable>(m_projectDataCopy, this);
@@ -58,7 +62,7 @@ DatabaseDialog::DatabaseDialog(ProjectData& project, QWidget *parent) :
 	ui->tabOld_Pages->insertTab(1, pageClasses, tr("Professions"));
 	ui->tabOld_Pages->insertTab(2, pageSkills, tr("Skills"));
 	ui->tabOld_Pages->insertTab(3, pageItems, tr("Items"));
-	ui->tabOld_Pages->insertTab(4, pageEnemies, tr("Enemys"));
+	ui->tabOld_Pages->insertTab(4, pageEnemies, tr("Enemies"));
 	ui->tabOld_Pages->insertTab(5, pageEnemyGroups, tr("EnemyGroup"));
 	ui->tabOld_Pages->insertTab(6, pageAttributes, tr("Attributes"));
 	ui->tabOld_Pages->insertTab(7, pageStates, tr("Hero Status"));
@@ -76,6 +80,11 @@ DatabaseDialog::DatabaseDialog(ProjectData& project, QWidget *parent) :
 
 	ui->tabOld_Pages->setCurrentWidget(pageActors);
 	ui->stackedStyle->setCurrentWidget(ui->pageOld);
+
+	adjustSize();
+	auto parentPos = parent->pos();
+	move(parentPos);
+	show();
 }
 
 DatabaseDialog::~DatabaseDialog()

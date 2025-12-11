@@ -16,12 +16,16 @@
  */
 
 #include "core.h"
+
+#include <iostream>
 #include <QApplication>
 #include <QBitmap>
 #include <QBrush>
 #include <QGraphicsView>
 #include <QPainter>
 #include <QDebug>
+#include <qprocess.h>
+
 #include "ui/map/map_scene.h"
 #include "common/dbstring.h"
 #include "common/image_loader.h"
@@ -656,26 +660,87 @@ void Core::setDefDir(const QString &defDir)
 	m_defDir = defDir + (defDir.endsWith('/') ? "" : "/");
 }
 
+bool Core::executePlayer(RunConfig runConfig) {
+	QString cmd;
+	QStringList args;
+	if (QSysInfo::productType() == "osx") {
+		// we have to prefix the .app with `open` on macOS and postfix `--args`
+		cmd = "open";
+		args = QStringList{"/Users/ian/Documents/RPG Maker 2003/EasyRPG Player.app", "--args", "--project-path", project()->projectDir().absolutePath(), "--test-play"};
+	} else {
+		cmd = "/Users/ian/Documents/RPG Maker 2003/EasyRPG Player.app/Contents/MacOS/EasyRPG Player";
+		args = QStringList{"--project-path", project()->projectDir().absolutePath()};
+	}
+
+	if (runConfig.startMapId.has_value()) {
+		args.append("--start-map-id");
+		args.append(QString::number(runConfig.startMapId.value()));
+	}
+
+	if (runConfig.startX.has_value() && runConfig.startY.has_value()) {
+		args.append("--start-position");
+		args.append(QString::number(runConfig.startX.value()));
+		args.append(QString::number(runConfig.startY.value()));
+	}
+
+	if (runConfig.disableAudio) {
+		args.append("--no-audio");
+	} else {
+		if (runConfig.disableMusic) {
+			args.append("--music-volume");
+			args.append("0");
+		}
+
+		if (runConfig.disableSfx) {
+			args.append("--sound-volume");
+			args.append("0");
+		}
+	}
+
+	if (runConfig.disableTitleScreen)
+		args.append("--new-game");
+
+	if (runConfig.windowed)
+		args.append("--window");
+	else
+		args.append("--fullscreen");
+
+	if (!QProcess::startDetached(cmd, args)) {
+		qDebug() << "failed to start player";
+		return false;
+	}
+
+	return true;
+}
+
 void Core::runGame()
 {
 	if (!m_runGameDialog)
 		m_runGameDialog = new RunGameDialog(project()->projectData());
-	m_runGameDialog->exec();
+
+	if (const auto runConfig = m_runGameDialog->run(); runConfig.has_value()) {
+		executePlayer(runConfig.value());
+	}
 }
 
 void Core::runGameHere(int map_id, int x, int y)
 {
 	if (!m_runGameDialog)
 		m_runGameDialog = new RunGameDialog(project()->projectData());
-	m_runGameDialog->runHere(map_id, x, y);
+
+	if (const auto runConfig = m_runGameDialog->runHere(map_id, x, y); runConfig.has_value()) {
+		executePlayer(runConfig.value());
+	}
 }
 
 void Core::runBattleTest(int troop_id)
 {
 	if (!m_runGameDialog)
 		m_runGameDialog = new RunGameDialog(project()->projectData());
-	//Set parametters
-	m_runGameDialog->runBattle(troop_id);
+
+	if (const auto runConfig = m_runGameDialog->runBattle(troop_id); runConfig.has_value()) {
+		executePlayer(runConfig.value());
+	}
 }
 
 std::shared_ptr<Project>& Core::project() {

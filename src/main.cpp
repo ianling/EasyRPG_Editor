@@ -67,6 +67,7 @@ int main(int argc, char *argv[])
 	a.processEvents();
 	w.LoadLastProject();
 	s.clearMessage();
+	w.adjustSize();
 	w.show();
 #ifndef NDEBUG
 	// close splash immediately in debug

@@ -21,6 +21,17 @@
 #include <QTableWidgetItem>
 #include <lcf/rpg/testbattler.h>
 
+struct RunConfig {
+	std::optional<int> startMapId;
+	std::optional<int> startX;
+	std::optional<int> startY;
+	bool disableTitleScreen;
+	bool disableAudio;
+	bool disableSfx;
+	bool disableMusic;
+	bool windowed;
+};
+
 class ProjectData;
 
 namespace Ui {
@@ -32,13 +43,13 @@ class RunGameDialog : public QDialog
 	Q_OBJECT
 
 public:
-
 	explicit RunGameDialog(ProjectData& project, QWidget *parent = nullptr);
 	~RunGameDialog();
 
-	void runHere(int map_id, int x, int y);
-
-	void runBattle(int troop_id);
+	// these methods display a dialog box. a RunConfig only gets returned if ->exec() returns `QDialog::Accepted`
+	std::optional<RunConfig> run();
+	std::optional<RunConfig> runHere(int map_id, int x, int y);
+	std::optional<RunConfig> runBattle(int troop_id);
 
 private slots:
 	void on_comboMode_currentIndexChanged(int index);
@@ -47,6 +58,7 @@ private slots:
 
 private:
 	void UpdateModels();
+	RunConfig generateRunConfig();
 
 	Ui::RunGameDialog *ui;
 	std::vector<lcf::rpg::TestBattler> battletest_data;

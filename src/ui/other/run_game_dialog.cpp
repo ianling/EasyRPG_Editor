@@ -39,7 +39,26 @@ RunGameDialog::~RunGameDialog()
 	delete ui;
 }
 
-void RunGameDialog::runHere(int map_id, int x, int y)
+RunConfig RunGameDialog::generateRunConfig() {
+	return RunConfig{
+		.startMapId = ui->groupInitialPosition->isChecked() ? std::make_optional(ui->comboMapId->currentData().toInt()) : std::nullopt,
+		.startX = ui->groupInitialPosition->isChecked() ? std::make_optional(ui->spinX->value()) : std::nullopt,
+		.startY = ui->groupInitialPosition->isChecked() ? std::make_optional(ui->spinY->value()) : std::nullopt,
+		.disableTitleScreen = ui->checkDisableTitleScreen->checkState() == Qt::Checked,
+		.disableAudio = ui->checkDisableAudio->checkState() == Qt::Checked,
+		.disableSfx = ui->checkSfx->checkState() == Qt::Checked,
+		.disableMusic = ui->checkMusic->checkState() == Qt::Checked,
+		.windowed = ui->comboDisplayMode->currentText() == "Window"
+	};
+}
+
+std::optional<RunConfig> RunGameDialog::run() {
+	UpdateModels();
+
+	return this->exec() ? std::make_optional(generateRunConfig()) : std::nullopt;
+}
+
+std::optional<RunConfig> RunGameDialog::runHere(int map_id, int x, int y)
 {
 	UpdateModels();
 	ui->comboMode->setCurrentIndex(1);
@@ -54,14 +73,17 @@ void RunGameDialog::runHere(int map_id, int x, int y)
 	}
 	ui->spinX->setValue(x);
 	ui->spinY->setValue(y);
-	this->exec();
+
+	return this->exec() ? std::make_optional(generateRunConfig()) : std::nullopt;
 }
 
-void RunGameDialog::runBattle(int troop_id)
+std::optional<RunConfig> RunGameDialog::runBattle(int troop_id)
 {
 	UpdateModels();
 	ui->comboMode->setCurrentIndex(3);
 	ui->comboTroop->setCurrentIndex(troop_id-1);
+
+	return this->exec() ? std::make_optional(generateRunConfig()) : std::nullopt;
 }
 
 void RunGameDialog::on_comboMode_currentIndexChanged(int index)

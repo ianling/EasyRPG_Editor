@@ -100,6 +100,8 @@ public:
 	QString defDir() const;
 	void setDefDir(const QString &defDir);
 
+	bool executePlayer(RunConfig runConfig);
+
 	void setRtpDir(const QString &n_path);
 
 	short selection(int off_x, int off_y);

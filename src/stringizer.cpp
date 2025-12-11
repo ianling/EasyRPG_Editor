@@ -456,10 +456,11 @@ namespace
 	QString stringizeChangeEquipment(const lcf::rpg::EventCommand& com)
 	{
 		QString item, action;
+		// unequip is 1, equip is 0
 		if (com.parameters[2])
 		{
-			action = Stringizer::tr("Equip");
-			switch (com.parameters[4])
+			action = Stringizer::tr("Unequip");
+			switch (com.parameters[3])
 			{
 			case 0:
 				item = Stringizer::tr("Weapon"); break;
@@ -476,10 +477,8 @@ namespace
 			default:
 				item = Stringizer::tr("Unknown");
 			}
-		}
-		else
-		{
-			Stringizer::tr("Unequip");
+		} else {
+			action = Stringizer::tr("Equip");
 			item = com.parameters[3] ? variable(com.parameters[4])
 									 : Stringizer::itemName(com.parameters[4]);
 		}
